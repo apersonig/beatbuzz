@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { AlertTriangle, Apple, Copy, KeyRound, Monitor, Power, RefreshCw } from 'lucide-react'
 import type { DriftBridge } from '@shared/api'
 import type { AppState, PermissionKind } from '@shared/types'
+import { CaptureAlert } from '../components/CaptureAlert'
 import { joinClasses, shortCode } from '../lib/ui'
 
 interface Props {
@@ -78,43 +79,38 @@ export function SharePage({ state, bridge, onToast }: Props) {
       </header>
 
       {isMac && !(screenOk && accessOk) && (
-        <div className="capture-alert" role="alert">
-          <span className="capture-alert-icon" aria-hidden="true">
-            <AlertTriangle size={17} strokeWidth={2.1} />
-          </span>
-          <div className="capture-alert-copy">
-            <strong>Allow Drift to share this Mac</strong>
-            <span>
-              {!screenOk && !accessOk
-                ? 'Allow Screen Recording to send this screen, and Accessibility so the other computer can control it.'
-                : !screenOk
-                  ? 'Allow Screen Recording to send this screen to the live preview.'
-                  : 'Allow Accessibility so the other computer can move the pointer and type here.'}
-            </span>
-          </div>
-          <div className="capture-alert-actions">
-            {!screenOk && (
-              <button
-                type="button"
-                className="btn-primary btn-sm"
-                onClick={() => void request('screen')}
-                disabled={busyAction === 'screen'}
-              >
-                {busyAction === 'screen' ? 'Opening…' : 'Open Settings'}
-              </button>
-            )}
-            {!accessOk && (
-              <button
-                type="button"
-                className="btn-primary btn-sm"
-                onClick={() => void request('accessibility')}
-                disabled={busyAction === 'accessibility'}
-              >
-                {busyAction === 'accessibility' ? 'Asking…' : 'Allow'}
-              </button>
-            )}
-          </div>
-        </div>
+        <CaptureAlert
+          title="Allow Drift to share this Mac"
+          message={
+            !screenOk && !accessOk
+              ? 'Allow Screen Recording to send this screen, and Accessibility so the other computer can control it.'
+              : !screenOk
+                ? 'Allow Screen Recording to send this screen to the live preview.'
+                : 'Allow Accessibility so the other computer can move the pointer and type here.'
+          }
+          actions={[
+            ...(screenOk
+              ? []
+              : [
+                  {
+                    label: busyAction === 'screen' ? 'Opening…' : 'Open Settings',
+                    ariaLabel: 'Open Screen Recording settings',
+                    disabled: busyAction === 'screen',
+                    onClick: () => void request('screen'),
+                  },
+                ]),
+            ...(accessOk
+              ? []
+              : [
+                  {
+                    label: busyAction === 'accessibility' ? 'Asking…' : 'Allow',
+                    ariaLabel: 'Allow Accessibility',
+                    disabled: busyAction === 'accessibility',
+                    onClick: () => void request('accessibility'),
+                  },
+                ]),
+          ]}
+        />
       )}
 
       <section className="card share-card">

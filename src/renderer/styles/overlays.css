@@ -800,20 +800,8 @@
 /* -------------------------------- Responsive ------------------------------ */
 
 @media (max-width: 1340px) {
-  .head-badge {
-    display: none;
-  }
-
   .hero-diagram {
     display: none;
-  }
-
-  .connect-grid {
-    grid-template-columns: minmax(0, 1fr) 344px;
-  }
-
-  .share-grid {
-    grid-template-columns: minmax(0, 1fr) 356px;
   }
 }
 
@@ -832,30 +820,8 @@
     padding: 24px 24px 40px;
   }
 
-  .connect-grid,
-  .share-grid,
   .settings-two-col {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  .connect-side,
-  .share-side {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: start;
-  }
-
-  .steps-ribbon {
-    flex-wrap: wrap;
-    gap: 8px 12px;
-  }
-
-  .step {
-    flex: 1 1 180px;
-  }
-
-  .step-chevron {
-    display: none;
   }
 
   .preview-card.is-wide .preview-body {
@@ -949,17 +915,8 @@
     height: 46px;
   }
 
-  .top-chip-net {
-    display: none;
-  }
-
   .app-content {
     padding: 18px 16px 34px;
-  }
-
-  .connect-side,
-  .share-side {
-    display: flex;
   }
 
   .page-head h1 {

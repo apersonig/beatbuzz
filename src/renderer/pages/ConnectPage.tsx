@@ -18,6 +18,7 @@ import {
 import { oppositeEdge, edgeLabel } from '@shared/keymap'
 import type { DriftBridge } from '@shared/api'
 import type { AppState, DiscoveredHost, OSPlatform } from '@shared/types'
+import { CaptureAlert } from '../components/CaptureAlert'
 import { MockRemoteScreen } from '../components/MockRemoteScreen'
 import { capitalize, deviceNoun, joinClasses, keyCombo } from '../lib/ui'
 
@@ -100,18 +101,11 @@ export function ConnectPage({ state, bridge, modalOpen, onConnectHost, onOpenMan
       </header>
 
       {controller.captureError && (
-        <div className="capture-alert" role="alert">
-          <span className="capture-alert-icon" aria-hidden="true">
-            <AlertTriangle size={17} strokeWidth={2.1} />
-          </span>
-          <div className="capture-alert-copy">
-            <strong>{alertTitle}</strong>
-            <span>{controller.captureError}</span>
-          </div>
-          <button type="button" className="btn-primary btn-sm" onClick={() => void retryCapture()}>
-            {alertAction}
-          </button>
-        </div>
+        <CaptureAlert
+          title={alertTitle}
+          message={controller.captureError}
+          actions={[{ label: alertAction, onClick: () => void retryCapture() }]}
+        />
       )}
 
       {connected && link.host ? (

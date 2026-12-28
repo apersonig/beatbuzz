@@ -45,14 +45,6 @@ export function joinClasses(...values: Array<string | false | null | undefined>)
   return values.filter(Boolean).join(' ')
 }
 
-export function formatPairedDate(timestamp: number): string {
-  try {
-    return new Intl.DateTimeFormat('en', { month: 'short', day: 'numeric' }).format(new Date(timestamp))
-  } catch {
-    return 'recently'
-  }
-}
-
 export function keyCombo(platform: OSPlatform): { ctrl: string; alt: string; space: string } {
   if (platform === 'darwin') return { ctrl: '⌃', alt: '⌥', space: 'Space' }
   return { ctrl: 'Ctrl', alt: 'Alt', space: 'Space' }
