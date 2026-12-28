@@ -9,9 +9,7 @@ import {
   MonitorSmartphone,
   RadioTower,
   Settings as SettingsIcon,
-  ShieldCheck,
   Sparkles,
-  Wifi,
   X,
 } from 'lucide-react'
 import type { DriftBridge } from '@shared/api'
@@ -283,7 +281,6 @@ export function App() {
   const sharingLabel = state.platform === 'darwin' ? 'Share this Mac' : state.platform === 'win32' ? 'Share this PC' : 'Share this computer'
   const controllerLive = state.controller.link.status === 'live'
   const activeController = state.host.activeController
-  const primaryAddress = state.host.addresses[0] ?? state.network.addresses[0] ?? null
   const sidebarStatus = getSidebarStatus(state)
 
   const switchDemoPlatform = (next: 'win32' | 'darwin'): void => {
@@ -301,7 +298,6 @@ export function App() {
         <div className="sidebar-brand">
           <BrandMark size={31} />
           <span className="brand-word">drift</span>
-          <span className="brand-tag">KVM</span>
         </div>
 
         <div className="sidebar-device">
@@ -395,10 +391,6 @@ export function App() {
         )}
 
         <div className="sidebar-foot">
-          <span>
-            <ShieldCheck size={12} strokeWidth={2.2} />
-            Local Wi-Fi only
-          </span>
           <span>v{state.version}</span>
         </div>
       </aside>
@@ -423,10 +415,6 @@ export function App() {
                 {activeController.name} connected
               </span>
             )}
-            <span className="top-chip top-chip-net">
-              <Wifi size={13} strokeWidth={2.2} />
-              {isHost && primaryAddress ? primaryAddress : 'Wi-Fi · local network'}
-            </span>
           </div>
         </header>
 

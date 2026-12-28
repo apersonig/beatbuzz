@@ -5,7 +5,6 @@ import {
   ArrowRight,
   ChevronRight,
   CornerUpLeft,
-  Info,
   KeyRound,
   LoaderCircle,
   Monitor,
@@ -13,16 +12,12 @@ import {
   Pin,
   RefreshCw,
   ShieldCheck,
-  Sparkles,
   Unplug,
-  Wifi,
   X,
 } from 'lucide-react'
 import { oppositeEdge, edgeLabel } from '@shared/keymap'
 import type { DriftBridge } from '@shared/api'
 import type { AppState, DiscoveredHost, OSPlatform } from '@shared/types'
-import { EdgeCard } from '../components/EdgeCard'
-import { PreviewCard } from '../components/PreviewCard'
 import { MockRemoteScreen } from '../components/MockRemoteScreen'
 import { capitalize, deviceNoun, joinClasses, keyCombo } from '../lib/ui'
 
@@ -36,7 +31,7 @@ interface Props {
 }
 
 export function ConnectPage({ state, bridge, modalOpen, onConnectHost, onOpenManual, onToast }: Props) {
-  const { controller, settings } = state
+  const { controller } = state
   const link = controller.link
   const [rescanning, setRescanning] = useState(false)
   const timerRef = useRef<number | null>(null)
@@ -100,32 +95,7 @@ export function ConnectPage({ state, bridge, modalOpen, onConnectHost, onOpenMan
     <div className="page connect-page">
       <header className="page-head">
         <div className="page-head-copy">
-          <span className="eyebrow">
-            <span className="eyebrow-mark" />
-            {connected ? 'Connected' : 'Connect'}
-          </span>
-          <h1>
-            {connected ? (
-              <>
-                Your {otherNoun} is <em>within reach.</em>
-              </>
-            ) : (
-              <>
-                Bring your {otherNoun} <em>into reach.</em>
-              </>
-            )}
-          </h1>
-          <p>
-            One keyboard and mouse. Two computers on the same Wi-Fi, with a live preview in the corner.
-          </p>
-        </div>
-        <div className="head-badge" aria-hidden="true">
-          <span className="head-badge-ring ring-1" />
-          <span className="head-badge-ring ring-2" />
-          <span className="head-badge-core">
-            <Sparkles size={17} strokeWidth={1.9} />
-          </span>
-          <span className="head-badge-label">LAN only</span>
+          <h1>{connected ? `Your ${otherNoun} is within reach.` : `Bring your ${otherNoun} into reach.`}</h1>
         </div>
       </header>
 
@@ -144,17 +114,13 @@ export function ConnectPage({ state, bridge, modalOpen, onConnectHost, onOpenMan
         </div>
       )}
 
-      <div className="connect-grid">
-        <div className="connect-main">
-          {connected && link.host ? (
-            <ConnectedHero state={state} bridge={bridge} onToast={onToast} />
-          ) : (
-            <>
-              <section className="card nearby-card">
+      {connected && link.host ? (
+        <ConnectedHero state={state} bridge={bridge} onToast={onToast} />
+      ) : (
+        <section className="card nearby-card">
                 <div className="card-head">
                   <div>
                     <h2>Nearby screens</h2>
-                    <p>Computers sharing on this Wi-Fi network.</p>
                   </div>
                   <button type="button" className="btn-ghost btn-sm" onClick={() => void rescan()} disabled={rescanning}>
                     <RefreshCw size={14} strokeWidth={2.3} className={rescanning ? 'spin' : ''} />
@@ -283,68 +249,18 @@ export function ConnectPage({ state, bridge, modalOpen, onConnectHost, onOpenMan
                         </div>
                         <span className="skel skel-btn" />
                       </div>
-                      <div className="host-empty-note">
-                        <Wifi size={15} strokeWidth={2.1} />
-                        <span>
-                          Nothing yet. Most {otherNoun === 'Mac' ? 'Macs' : otherNoun === 'PC' ? 'PCs' : 'computers'} show up within a
-                          couple of seconds.
-                        </span>
-                      </div>
                     </>
                   )}
                 </div>
 
                 <div className="nearby-foot">
-                  <span className="nearby-tip">
-                    <Info size={14} strokeWidth={2.1} />
-                    First connection uses a 6-digit code. After that, this computer is remembered.
-                  </span>
                   <button type="button" className="text-btn" onClick={onOpenManual}>
                     Connect with address
                     <ChevronRight size={14} strokeWidth={2.3} />
                   </button>
                 </div>
-              </section>
-
-              <section className="steps-ribbon" aria-label="How pairing works">
-                <div className="step">
-                  <span className="step-num">01</span>
-                  <div>
-                    <strong>Open Drift on your {otherNoun}</strong>
-                    <span>Choose Share to show its code.</span>
-                  </div>
-                </div>
-                <ChevronRight size={15} className="step-chevron" />
-                <div className="step">
-                  <span className="step-num">02</span>
-                  <div>
-                    <strong>Pick it from this list</strong>
-                    <span>No cables or dongles.</span>
-                  </div>
-                </div>
-                <ChevronRight size={15} className="step-chevron" />
-                <div className="step">
-                  <span className="step-num">03</span>
-                  <div>
-                    <strong>Type the 6 digits</strong>
-                    <span>Paired for good.</span>
-                  </div>
-                </div>
-              </section>
-            </>
-          )}
-        </div>
-
-        <aside className="connect-side">
-          <PreviewCard state={state} bridge={bridge} />
-          <EdgeCard
-            edge={settings.edge}
-            otherName={`your ${otherNoun}`}
-            platform={state.platform}
-            onChange={(edge) => void bridge.setEdge(edge)}
-          />
-        </aside>
-      </div>
+        </section>
+      )}
     </div>
   )
 }

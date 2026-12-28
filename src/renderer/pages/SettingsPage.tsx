@@ -41,14 +41,7 @@ export function SettingsPage({ state, bridge, onToast }: Props) {
     <div className="page settings-page">
       <header className="page-head">
         <div className="page-head-copy">
-          <span className="eyebrow">
-            <span className="eyebrow-mark" />
-            Preferences
-          </span>
-          <h1>
-            Shape it to <em>your desk.</em>
-          </h1>
-          <p>Choose how the preview looks, which edge hands off control, and what your other computer calls this one.</p>
+          <h1>Shape it to your desk.</h1>
         </div>
       </header>
 
@@ -67,14 +60,12 @@ export function SettingsPage({ state, bridge, onToast }: Props) {
             <div className="card-head">
               <div>
                 <h2>While you’re in control</h2>
-                <p>Two shortcuts work no matter which app is focused on your {otherNoun}.</p>
               </div>
             </div>
             <div className="shortcut-list">
               <div className="shortcut-row">
                 <div>
                   <strong>Release control</strong>
-                  <span>Jump back to this {deviceNoun(platform)} and hide the preview.</span>
                 </div>
                 <span className="shortcut-keys">
                   <kbd>{platform === 'darwin' ? '⌃' : 'Ctrl'}</kbd>
@@ -85,7 +76,6 @@ export function SettingsPage({ state, bridge, onToast }: Props) {
               <div className="shortcut-row">
                 <div>
                   <strong>Grow or shrink preview</strong>
-                  <span>Adjusts the window while it is on screen.</span>
                 </div>
                 <span className="shortcut-keys">
                   <kbd>{platform === 'darwin' ? '⌃' : 'Ctrl'}</kbd>
@@ -98,7 +88,6 @@ export function SettingsPage({ state, bridge, onToast }: Props) {
               <div className="shortcut-row">
                 <div>
                   <strong>Come back from the {otherNoun}</strong>
-                  <span>Push the pointer into the edge facing this screen.</span>
                 </div>
                 <span className="shortcut-keys">
                   <kbd className="wide">Edge</kbd>

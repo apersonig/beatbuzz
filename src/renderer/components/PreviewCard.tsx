@@ -1,4 +1,4 @@
-import { MousePointer2, Pin, PictureInPicture2 } from 'lucide-react'
+import { Pin } from 'lucide-react'
 import type { DriftBridge } from '@shared/api'
 import {
   PIP_MAX_WIDTH,
@@ -6,7 +6,7 @@ import {
   type AppState,
   type OSPlatform,
 } from '@shared/types'
-import { deviceNoun, joinClasses, keyCombo } from '../lib/ui'
+import { deviceNoun, joinClasses } from '../lib/ui'
 import { MockRemoteScreen } from './MockRemoteScreen'
 
 interface Props {
@@ -32,7 +32,6 @@ export function PreviewCard({ state, bridge, wide = false }: Props) {
   const otherNoun = deviceNoun(remotePlatform)
   // Visual scale: a 1000 px preview fills most of the mock desk.
   const pipFraction = Math.max(0.31, Math.min(0.78, width / 1000))
-  const keys = keyCombo(state.platform)
 
   const commitWidth = (value: number): void => {
     void bridge.setPipWidth(value, true)
@@ -45,10 +44,6 @@ export function PreviewCard({ state, bridge, wide = false }: Props) {
           <h2>Preview window</h2>
           <p>Pops up in the bottom-right when you reach your {otherNoun}.</p>
         </div>
-        <span className="card-chip">
-          <PictureInPicture2 size={14} strokeWidth={2.1} />
-          Bottom right
-        </span>
       </div>
 
       <div className="preview-body">
@@ -161,18 +156,6 @@ export function PreviewCard({ state, bridge, wide = false }: Props) {
               <span className="switch-knob" />
             </button>
           </div>
-
-          <p className="micro-hint">
-            <MousePointer2 size={12} strokeWidth={2.2} />
-            <span>
-              Drag the preview corner, or press{' '}
-              <kbd>{keys.ctrl}</kbd>
-              <kbd>{keys.alt}</kbd>
-              <kbd>+</kbd>
-              <span className="hint-sep">/</span>
-              <kbd>−</kbd> while in control.
-            </span>
-          </p>
         </div>
       </div>
     </section>

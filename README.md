@@ -45,7 +45,7 @@ npm start
 1. On the **Mac**, open Drift. It starts on **Share this Mac** and shows a 6-digit pairing code. Keep it open.
 2. On the **Windows PC**, open Drift, stay on **Connect**, and pick your Mac under **Nearby screens** (or use **Connect with address** with the Mac's IP and port `47821`).
 3. Type the 6 digits. Drift proves the code with an HMAC handshake, pairs the two computers and remembers them for next time (both from the nearby list and from the same address typed with **Connect with address**).
-4. Move the pointer past the edge selected in **Switch at the edge** (default: right edge of the PC). The Mac's screen appears in the preview window at the bottom right and your keyboard and mouse now control the Mac.
+4. Move the pointer past the edge selected in **Settings → Switch at the edge** (default: right edge of the PC). The Mac's screen appears in the preview window at the bottom right and your keyboard and mouse now control the Mac.
 5. Push the pointer back into the Mac's facing edge, or press **Ctrl + Alt + Space**, to return to the PC.
 
 #### Mac controlling a Windows PC
@@ -53,7 +53,7 @@ npm start
 1. On the **Windows PC**, open Drift and choose **Share this PC** in the sidebar. Keep Drift open (it can sit behind other windows). It shows a 6-digit pairing code. Allow the Windows firewall prompt on **Private networks** if it appears.
 2. On the **Mac**, open Drift and choose **Connect** in the sidebar. If macOS asks for **Accessibility**, allow Drift. The banner at the top of Connect has an **Allow input access** button for this. Drift needs this permission to notice the pointer at the screen edge and to capture your keys and clicks.
 3. Pick your Windows PC under **Nearby screens** (or use **Connect with address** with the PC's IP and port `47821`) and type the 6 digits.
-4. Move the pointer past the edge selected in **Switch at the edge** (default: right edge of the Mac). The PC's screen appears in the preview window at the bottom right, and your keyboard and mouse now control the PC.
+4. Move the pointer past the edge selected in **Settings → Switch at the edge** (default: right edge of the Mac). The PC's screen appears in the preview window at the bottom right, and your keyboard and mouse now control the PC.
 5. Push the pointer back into the PC's facing edge, or press **⌃ + ⌥ + Space**, to return to the Mac.
 
 Either computer can take either role. Use the sidebar to switch between **Connect** and **Share this Mac / Share this PC**. Pairing, the preview, sizing, pinning and shortcuts work the same way in both directions.
@@ -64,7 +64,7 @@ When a Mac controls a Windows PC, keys follow their physical position: `⌃` act
 
 - Pops up in the bottom-right corner of the primary display when you enter the other computer.
 - Shows the live screen over a direct WebRTC connection (H.264 is preferred when both sides support it).
-- **Size**: drag the bottom-right corner grip, use the − / + buttons in its title strip, use the slider or **Compact / Balanced / Wide** presets in the Preview window card, or press **Ctrl + Alt + + / −** (⌃ + ⌥ + + / − on a Mac) while in control. Width is saved (280–960 px; the default is 430 px). The height follows the remote screen's shape, and the size is clamped so it always fits on screen.
+- **Size**: drag the bottom-right corner grip, use the − / + buttons in its title strip, use the slider or **Compact / Balanced / Wide** presets in **Settings → Preview window**, or press **Ctrl + Alt + + / −** (⌃ + ⌥ + + / − on a Mac) while in control. Width is saved (280–960 px; the default is 430 px). The height follows the remote screen's shape, and the size is clamped so it always fits on screen.
 - **Pin** keeps it visible after you return to your computer. A pinned preview is a normal topmost window: you can use its buttons and drag its grip, but clicks on the screen picture itself are not sent to the other computer. To control the other computer again, move past the edge once more. The edge crossing is ignored while the pointer is over the pinned preview.
 - **Hide** (×) closes the preview until you enter the other computer again.
 - While you are in control, the local pointer is hidden and captured, and the preview shows the **In control** badge. The preview stays on top of other windows.
@@ -115,7 +115,7 @@ The roles can be swapped: a Mac can control a Windows PC with the same parts, an
 - The only listening sockets are UDP 47820 and TCP 47821. Keep them on a trusted Wi-Fi network.
 - The pairing code is a 6-digit secret used inside an HMAC proof, never in plain text. The issued token is 256 bits.
 - Signalling runs over `ws://` on the LAN; the HMAC proof does not reveal the code or token. Screen video and input run over WebRTC's DTLS-encrypted transport.
-- Paired computers can be removed at any time from **Share → Paired computers**; removing one ends its session and forces pairing again.
+- Paired computers keep a 256-bit token and can reconnect without the code. **End session** stops an active connection. To remove all pairings, quit Drift, delete its `settings.json` file (see **Settings** above), and start Drift again.
 - The WebSocket server accepts messages only from the active authenticated session, rejects malformed messages, closes on binary frames, caps payloads and times out unanswered challenges.
 
 ## Project layout
