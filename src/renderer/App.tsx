@@ -115,12 +115,13 @@ export function App() {
 
   // Keep the Mac's capture/answer session alive while this device is sharing.
   const isHostRole = state?.settings.role === 'host'
+  const hostPlatform = state?.platform ?? bridge.platform
   useEffect(() => {
     if (!bridge.isElectron || !isHostRole || !window.driftHost) return
-    const session = new HostCaptureSession(window.driftHost)
+    const session = new HostCaptureSession(window.driftHost, hostPlatform)
     session.start()
     return () => session.dispose()
-  }, [bridge, isHostRole])
+  }, [bridge, isHostRole, hostPlatform])
 
   // Surface connection transitions as small toasts.
   const link = state?.controller.link

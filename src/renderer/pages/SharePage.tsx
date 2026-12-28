@@ -3,7 +3,7 @@ import { AlertTriangle, Apple, Copy, KeyRound, Monitor, Power, RefreshCw } from 
 import type { DriftBridge } from '@shared/api'
 import type { AppState, PermissionKind } from '@shared/types'
 import { CaptureAlert } from '../components/CaptureAlert'
-import { joinClasses, shortCode } from '../lib/ui'
+import { joinClasses, MAC_PERMISSION_HINT, MAC_RESTART_HINT, shortCode } from '../lib/ui'
 
 interface Props {
   state: AppState
@@ -15,6 +15,7 @@ export function SharePage({ state, bridge, onToast }: Props) {
   const { host, permissions, platform } = state
   const [toggling, setToggling] = useState(false)
   const [busyAction, setBusyAction] = useState<string | null>(null)
+  const [requested, setRequested] = useState<PermissionKind[]>([])
   const isMac = platform === 'darwin'
   const noun = isMac ? 'Mac' : platform === 'win32' ? 'PC' : 'computer'
   const address = host.addresses[0] ?? state.network.addresses[0] ?? 'No Wi-Fi address'
@@ -23,6 +24,12 @@ export function SharePage({ state, bridge, onToast }: Props) {
   const active = host.activeController
   const screenOk = permissions.screen === 'granted'
   const accessOk = permissions.accessibility
+  // Once every missing permission was requested, macOS needs Drift to restart
+  // before the grants take effect, so make Restart Drift the main action.
+  const missingPermissions: PermissionKind[] = []
+  if (!screenOk) missingPermissions.push('screen')
+  if (!accessOk) missingPermissions.push('accessibility')
+  const waitingForRestart = missingPermissions.length > 0 && missingPermissions.every((kind) => requested.includes(kind))
 
   const toggleSharing = async (): Promise<void> => {
     setToggling(true)
@@ -59,14 +66,23 @@ export function SharePage({ state, bridge, onToast }: Props) {
     setBusyAction(kind)
     try {
       await bridge.requestPermission(kind)
+      setRequested((prev) => (prev.includes(kind) ? prev : [...prev, kind]))
       onToast(
         kind === 'screen'
-          ? 'Allow Drift in Screen Recording, then return here.'
-          : 'Allow Drift in Accessibility, then return here.',
+          ? 'Allow Drift in Screen Recording, then restart Drift to apply it.'
+          : 'Allow Drift in Accessibility. If Drift still asks, restart Drift.',
         'info',
       )
     } finally {
       setBusyAction(null)
+    }
+  }
+
+  const restartDrift = async (): Promise<void> => {
+    try {
+      await bridge.restartApp()
+    } catch (error) {
+      onToast(error instanceof Error ? error.message : 'Could not restart Drift.', 'error')
     }
   }
 
@@ -88,6 +104,7 @@ export function SharePage({ state, bridge, onToast }: Props) {
                 ? 'Allow Screen Recording to send this screen to the live preview.'
                 : 'Allow Accessibility so the other computer can move the pointer and type here.'
           }
+          hint={waitingForRestart ? MAC_RESTART_HINT : MAC_PERMISSION_HINT}
           actions={[
             ...(screenOk
               ? []
@@ -96,6 +113,7 @@ export function SharePage({ state, bridge, onToast }: Props) {
                     label: busyAction === 'screen' ? 'Opening…' : 'Open Settings',
                     ariaLabel: 'Open Screen Recording settings',
                     disabled: busyAction === 'screen',
+                    quiet: waitingForRestart,
                     onClick: () => void request('screen'),
                   },
                 ]),
@@ -106,9 +124,11 @@ export function SharePage({ state, bridge, onToast }: Props) {
                     label: busyAction === 'accessibility' ? 'Asking…' : 'Allow',
                     ariaLabel: 'Allow Accessibility',
                     disabled: busyAction === 'accessibility',
+                    quiet: waitingForRestart,
                     onClick: () => void request('accessibility'),
                   },
                 ]),
+            { label: 'Restart Drift', quiet: !waitingForRestart, onClick: () => void restartDrift() },
           ]}
         />
       )}
@@ -135,6 +155,13 @@ export function SharePage({ state, bridge, onToast }: Props) {
           <div className="inline-error" role="alert">
             <AlertTriangle size={16} strokeWidth={2.1} />
             <span>{host.error}</span>
+          </div>
+        )}
+
+        {host.capture.error && (
+          <div className="inline-error" role="alert">
+            <AlertTriangle size={16} strokeWidth={2.1} />
+            <span>{host.capture.error}</span>
           </div>
         )}
 

@@ -334,9 +334,18 @@ export function createDemoBridge(): DemoBridge {
       emit()
     },
     async requestPermission(kind: PermissionKind) {
+      // The demo treats a request as an immediate grant. The desktop app waits
+      // for macOS, which applies the change after Drift restarts.
       if (kind === 'screen') state.permissions.screen = 'granted'
-      if (kind === 'accessibility') state.permissions.accessibility = true
+      if (kind === 'accessibility') {
+        state.permissions.accessibility = true
+        // Like the desktop app, a granted Accessibility permission lets input capture start.
+        state.controller.captureError = null
+      }
       emit()
+    },
+    async restartApp() {
+      // The desktop app quits and starts again; the browser demo stays open.
     },
     async retryCapture() {
       state.controller.captureError = null

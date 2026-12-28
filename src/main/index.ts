@@ -10,6 +10,7 @@ import {
   systemPreferences,
   type Rectangle,
   type Session,
+  type Streams,
 } from 'electron'
 import { join } from 'node:path'
 import {
@@ -46,6 +47,7 @@ import { createPlatformCapture, createPlatformInjector } from './input'
 import type { Capturable, Injectable } from './input/native-types'
 import { TargetController } from './input/target-controller'
 import { localAddresses } from './network'
+import { pickScreenSource } from './screen-source'
 import { SettingsStore, currentPlatform } from './settings'
 
 app.commandLine.appendSwitch('disable-features', 'WebRtcHideLocalIpsWithMdns')
@@ -75,6 +77,7 @@ let discovered: DiscoveredHost[] = []
 let hostError: string | null = null
 let hostGeneration = 0
 let captureStatus: AppState['host']['capture'] = { status: 'idle', error: null }
+let lastCaptureError: string | null = null
 let pendingConnect: (PendingConnect & { sent: boolean }) | null = null
 let pipAspect = 16 / 10
 let pipVisible = false
@@ -153,16 +156,18 @@ function applyPipBounds(): void {
 
 /* ------------------------------- Permissions ------------------------------- */
 
+function screenPermission(): Permissions['screen'] {
+  try {
+    return systemPreferences.getMediaAccessStatus('screen') as Permissions['screen']
+  } catch {
+    return 'unknown'
+  }
+}
+
 function buildPermissions(): Permissions {
   const inputHooks = IS_WIN || IS_MAC
   if (!IS_MAC) {
     return { screen: 'granted', accessibility: true, inputHooks }
-  }
-  let screenState: Permissions['screen'] = 'unknown'
-  try {
-    screenState = systemPreferences.getMediaAccessStatus('screen') as Permissions['screen']
-  } catch {
-    screenState = 'unknown'
   }
   let accessibility = false
   try {
@@ -170,7 +175,7 @@ function buildPermissions(): Permissions {
   } catch {
     accessibility = false
   }
-  return { screen: screenState, accessibility, inputHooks }
+  return { screen: screenPermission(), accessibility, inputHooks }
 }
 
 /* -------------------------------- App state -------------------------------- */
@@ -205,7 +210,9 @@ function publicState(): AppState {
       port: s.tcpPort,
       controllers: s.pairedControllers.map(({ id, name, platform, pairedAt }) => ({ id, name, platform, pairedAt })),
       activeController: hostState,
-      capture: captureStatus,
+      // Keep the last capture error visible after the other computer
+      // disconnects, so the person at this computer can fix it.
+      capture: { ...captureStatus, error: captureStatus.error ?? lastCaptureError },
     },
     controller: {
       scanning: s.role === 'controller',
@@ -408,6 +415,7 @@ async function stopHosting(): Promise<void> {
   discovery.stop()
   targetController?.end()
   captureStatus = { status: 'idle', error: null }
+  lastCaptureError = null
   try {
     await hostServer.stop()
   } catch {
@@ -420,20 +428,49 @@ async function stopHosting(): Promise<void> {
 function setupSessionCapture(): void {
   const ses: Session = session.defaultSession
   ses.setDisplayMediaRequestHandler(
-    async (_request, callback) => {
-      try {
-        const primary = screen.getPrimaryDisplay()
-        const sources = await desktopCapturer.getSources({ types: ['screen'], thumbnailSize: { width: 0, height: 0 } })
-        const source = sources.find((item) => item.display_id === String(primary.id)) ?? sources[0]
-        if (!source) {
-          callback({})
-          return
+    (_request, callback) => {
+      let replied = false
+      // The handler callback can only be called once, and it throws when the
+      // renderer cancelled the request while getSources() was still running.
+      const reply = (streams: Streams | null): void => {
+        if (replied) return
+        replied = true
+        try {
+          callback(streams)
+        } catch (error) {
+          console.warn('[drift] display media reply failed', error)
         }
-        callback({ video: source })
-      } catch (error) {
-        console.error('[drift] display media request failed', error)
-        callback({})
       }
+      void (async () => {
+        try {
+          if (IS_MAC) {
+            // macOS reads Screen Recording access when the process starts. If
+            // it is not effective in this run, getSources() returns no usable
+            // screen (and may prompt again), so answer empty and let the
+            // renderer explain how to allow Drift and restart it.
+            const screenState = screenPermission()
+            if (screenState === 'denied' || screenState === 'restricted' || screenState === 'not-determined') {
+              console.warn('[drift] display capture skipped: Screen Recording is not active in this run of Drift')
+              reply({})
+              return
+            }
+          }
+          const primary = screen.getPrimaryDisplay()
+          const sources = await desktopCapturer.getSources({ types: ['screen'], thumbnailSize: { width: 0, height: 0 } })
+          const source = pickScreenSource(sources, primary)
+          if (!source) {
+            // Chromium turns an empty reply into "Invalid capture constraints";
+            // the renderer translates that into a clear message for the user.
+            console.warn('[drift] no screen source available for display capture')
+            reply({})
+            return
+          }
+          reply({ video: source })
+        } catch (error) {
+          console.error('[drift] display media request failed', error)
+          reply({})
+        }
+      })()
     },
     { useSystemPicker: false },
   )
@@ -443,6 +480,7 @@ function handleControllerSignal(payload: SignalPayload): void {
   if (store.get().role !== 'host') return
   if (payload.kind === 'offer') {
     captureStatus = { status: 'starting', error: null }
+    lastCaptureError = null
     emitState()
   }
   if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('host:signal', payload)
@@ -805,6 +843,7 @@ function hostingCleanupForRoleSwitch(): void {
   void hostServer.stop()
   targetController?.end()
   captureStatus = { status: 'idle', error: null }
+  lastCaptureError = null
   hostError = null
 }
 
@@ -915,8 +954,14 @@ function registerIpc(): void {
         await shell.openExternal('x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility')
       }
     } else if (kind === 'screen') {
+      // Calling getSources makes macOS list Drift in Screen Recording and
+      // shows its prompt the first time. Do not let a slow call hold up the
+      // System Settings window.
       try {
-        await desktopCapturer.getSources({ types: ['screen'], thumbnailSize: { width: 1, height: 1 } })
+        await Promise.race([
+          desktopCapturer.getSources({ types: ['screen'], thumbnailSize: { width: 1, height: 1 } }),
+          new Promise<void>((resolve) => setTimeout(resolve, 800)),
+        ])
       } catch {
         // The prompt or settings page below is what matters.
       }
@@ -947,6 +992,16 @@ function registerIpc(): void {
     emitState()
   })
 
+  ipcMain.handle('drift:restart-app', (event) => {
+    if (!mainWindow || event.sender !== mainWindow.webContents) return
+    // macOS applies changed Screen Recording and Accessibility grants only
+    // when the app starts again. Clean up, then let Electron relaunch Drift.
+    disposeAll()
+    app.relaunch()
+    app.releaseSingleInstanceLock()
+    app.exit(0)
+  })
+
   ipcMain.handle('drift:copy-text', (_event, text: string) => {
     clipboard.writeText(String(text ?? ''))
   })
@@ -965,7 +1020,12 @@ function registerIpc(): void {
     const status = payload?.status
     if (status !== 'idle' && status !== 'starting' && status !== 'live' && status !== 'error') return
     captureStatus = { status, error: status === 'error' ? String(payload.error ?? 'Screen capture failed.') : null }
-    if (status === 'error') hostServer.notifyActive('capture-error', captureStatus.error ?? 'Screen capture failed.')
+    if (status === 'error') {
+      lastCaptureError = captureStatus.error
+      hostServer.notifyActive('capture-error', captureStatus.error ?? 'Screen capture failed.')
+    } else if (status === 'starting' || status === 'live') {
+      lastCaptureError = null
+    }
     emitState()
   })
 

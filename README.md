@@ -106,8 +106,9 @@ The roles can be swapped: a Mac can control a Windows PC with the same parts, an
 
 ## Permissions
 
-- **macOS — Screen Recording**: needed to share the Mac's screen. Open Drift's **Share this Mac** page and use **Open Settings** if it is not granted, then reconnect.
-- **macOS — Accessibility**: needed when the Mac controls another computer (to notice the edge crossing and forward keys and clicks) and when it is controlled (to inject input). As controller, use **Allow input access** in the banner on the Connect page. As host, use **Allow** on the Share page. If macOS does not pick up the change right away, quit and reopen Drift.
+- **macOS — Screen Recording**: needed to share the Mac's screen. Open Drift's **Share this Mac** page and use **Open Settings** if it is not granted. macOS applies a new Screen Recording grant only after Drift starts again: click **Restart Drift** in the alert (or quit and open Drift), then connect again.
+- **macOS — Accessibility**: needed when the Mac controls another computer (to notice the edge crossing and forward keys and clicks) and when it is controlled (to inject input). As controller, use **Allow input access** in the banner on the Connect page. As host, use **Allow** on the Share page. If the banner stays after allowing it, click **Restart Drift**.
+- **Drift still asks after a restart?** macOS ties each permission to the exact app it was granted to. Remove Drift with the **−** button in that System Settings list, add it again (or click **Open Settings** in Drift), allow it, and restart Drift. If a computer cannot share its screen, Drift shows a plain message naming that computer and the fix on both computers instead of the raw `Invalid capture constraints` error.
 - **Windows**: no extra permission. Choose **Share this PC** to share it, or keep **Connect** to control the other computer. Low-level input hooks can be blocked by some security software. If capture fails, the Connect page shows the reason; add an exception for Drift/Electron if needed. If a window running as Administrator is focused, Windows may not deliver input sent by a non-elevated Drift; run Drift as Administrator if you need to control elevated apps.
 
 ## Security notes
@@ -152,7 +153,7 @@ electron-builder.yml
 | `npm run package:mac` | Build macOS DMG/ZIP into `release/` |
 | `npm run package` | Build for the current platform |
 
-Installers must be built on their target OS. `.github/workflows/build.yml` runs the type checks, tests and build on Linux, then builds the Windows installer on `windows-latest` and both macOS architectures (`macos-15` arm64, `macos-15-intel` x64). It runs on every push to `main`, on tags that start with `v`, and from **Actions → Build desktop installers → Run workflow**. Download the installers from the **Artifacts** section of the run (`Drift-Windows`, `Drift-macOS-arm64`, `Drift-macOS-x64`). Builds there are unsigned: Windows SmartScreen may warn about the installer, and macOS will ask for confirmation the first time you open the app. For distribution, add a code-signing certificate (and Apple notarization).
+Installers must be built on their target OS. `.github/workflows/build.yml` runs the type checks, tests and build on Linux, then builds the Windows installer on `windows-latest` and both macOS architectures (`macos-15` arm64, `macos-15-intel` x64). It runs on every push to `main`, on tags that start with `v`, and from **Actions → Build desktop installers → Run workflow**. Download the installers from the **Artifacts** section of the run (`Drift-Windows`, `Drift-macOS-arm64`, `Drift-macOS-x64`). Builds there are unsigned: Windows SmartScreen may warn about the installer, and macOS will ask for confirmation the first time you open the app. Without an Apple Developer ID, macOS can also treat each new macOS build as a new app, so after installing a new build you may need to remove the old Drift entry with the **−** button in System Settings → Privacy & Security and allow the new build again. For distribution, add a code-signing certificate (and Apple notarization).
 
 ## Known limits
 

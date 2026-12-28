@@ -20,7 +20,7 @@ import type { DriftBridge } from '@shared/api'
 import type { AppState, DiscoveredHost, OSPlatform } from '@shared/types'
 import { CaptureAlert } from '../components/CaptureAlert'
 import { MockRemoteScreen } from '../components/MockRemoteScreen'
-import { capitalize, deviceNoun, joinClasses, keyCombo } from '../lib/ui'
+import { capitalize, deviceNoun, joinClasses, keyCombo, MAC_PERMISSION_HINT, MAC_RESTART_HINT } from '../lib/ui'
 
 interface Props {
   state: AppState
@@ -35,6 +35,7 @@ export function ConnectPage({ state, bridge, modalOpen, onConnectHost, onOpenMan
   const { controller } = state
   const link = controller.link
   const [rescanning, setRescanning] = useState(false)
+  const [restartSuggested, setRestartSuggested] = useState(false)
   const timerRef = useRef<number | null>(null)
 
   useEffect(() => {
@@ -71,13 +72,22 @@ export function ConnectPage({ state, bridge, modalOpen, onConnectHost, onOpenMan
         // Opens the macOS prompt. The permission poll starts capture as soon as
         // Accessibility is switched on, so do not start it a second time here.
         await bridge.requestPermission('accessibility')
-        onToast('Allow Drift in Accessibility, then return here.', 'info')
+        setRestartSuggested(true)
+        onToast('Allow Drift in Accessibility. If Drift still asks, restart Drift.', 'info')
       } else {
         await bridge.retryCapture()
         onToast('Trying input capture again.', 'info')
       }
     } catch (error) {
       onToast(error instanceof Error ? error.message : 'Could not check input access.', 'error')
+    }
+  }
+
+  const restartDrift = async (): Promise<void> => {
+    try {
+      await bridge.restartApp()
+    } catch (error) {
+      onToast(error instanceof Error ? error.message : 'Could not restart Drift.', 'error')
     }
   }
 
@@ -104,7 +114,13 @@ export function ConnectPage({ state, bridge, modalOpen, onConnectHost, onOpenMan
         <CaptureAlert
           title={alertTitle}
           message={controller.captureError}
-          actions={[{ label: alertAction, onClick: () => void retryCapture() }]}
+          hint={needsMacPermission ? (restartSuggested ? MAC_RESTART_HINT : MAC_PERMISSION_HINT) : undefined}
+          actions={[
+            { label: alertAction, quiet: needsMacPermission && restartSuggested, onClick: () => void retryCapture() },
+            ...(needsMacPermission
+              ? [{ label: 'Restart Drift', quiet: !restartSuggested, onClick: () => void restartDrift() }]
+              : []),
+          ]}
         />
       )}
 

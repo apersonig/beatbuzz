@@ -54,6 +54,7 @@ const drift: DriftBridge = {
   takeControl: () => ipcRenderer.invoke('drift:take-control') as Promise<void>,
   returnToPc: () => ipcRenderer.invoke('drift:return-to-pc') as Promise<void>,
   requestPermission: (kind: PermissionKind) => ipcRenderer.invoke('drift:request-permission', kind) as Promise<void>,
+  restartApp: () => ipcRenderer.invoke('drift:restart-app') as Promise<void>,
   retryCapture: () => ipcRenderer.invoke('drift:retry-capture') as Promise<void>,
   copyText: (text: string) => ipcRenderer.invoke('drift:copy-text', text) as Promise<void>,
   onState: (callback: (state: AppState) => void) => on<[AppState]>('app:state', callback),

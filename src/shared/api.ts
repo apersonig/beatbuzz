@@ -59,6 +59,8 @@ export interface DriftBridge {
   takeControl(): Promise<void>
   returnToPc(): Promise<void>
   requestPermission(kind: PermissionKind): Promise<void>
+  /** Quit Drift and start it again (macOS applies changed permissions on launch). */
+  restartApp(): Promise<void>
   retryCapture(): Promise<void>
   copyText(text: string): Promise<void>
   onState(callback: (state: AppState) => void): () => void

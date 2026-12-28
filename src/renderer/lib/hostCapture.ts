@@ -1,6 +1,7 @@
 import type { DriftHostBridge, HostCaptureStatus } from '@shared/api'
 import { parseControlMessage } from '@shared/protocol'
-import type { SignalPayload } from '@shared/types'
+import type { OSPlatform, SignalPayload } from '@shared/types'
+import { describeDisplayCaptureError } from './captureError'
 import { readableError, waitForIceGathering } from './webrtc'
 
 /**
@@ -18,7 +19,10 @@ export class HostCaptureSession {
   private stopped = false
   private offerSeq = 0
 
-  constructor(bridge: DriftHostBridge) {
+  constructor(
+    bridge: DriftHostBridge,
+    private readonly platform: OSPlatform = 'other',
+  ) {
     this.bridge = bridge
   }
 
@@ -75,7 +79,7 @@ export class HostCaptureSession {
     try {
       stream = await this.ensureMedia()
     } catch (error) {
-      mediaError = this.describeMediaError(error)
+      mediaError = describeDisplayCaptureError(error, this.platform)
       console.error('[drift] display capture failed', error)
     }
     if (this.stopped || seq !== this.offerSeq || this.pc !== pc) return
@@ -100,24 +104,13 @@ export class HostCaptureSession {
     }
   }
 
-  private describeMediaError(error: unknown): string {
-    const name = (error as { name?: string })?.name
-    if (name === 'NotAllowedError') {
-      return 'Screen capture was blocked. Allow screen sharing for Drift (on a Mac: System Settings → Privacy & Security → Screen Recording), then reconnect.'
-    }
-    return readableError(error, 'Could not capture the screen.')
-  }
-
   private async ensureMedia(): Promise<MediaStream> {
     if (this.stream && this.stream.active) return this.stream
-    const stream = await navigator.mediaDevices.getDisplayMedia({
-      video: {
-        frameRate: { ideal: 30, max: 60 },
-        width: { ideal: 2560 },
-        height: { ideal: 1600 },
-      } as MediaTrackConstraints,
-      audio: false,
-    })
+    // Ask for a plain screen stream. Chromium's getDisplayMedia constraint
+    // checks differ between platforms and can reject size or frame-rate hints
+    // with "Invalid capture constraints"; tuneVideoSender() sets the frame rate
+    // and bitrate of the outgoing stream instead.
+    const stream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: false })
     const track = stream.getVideoTracks()[0]
     if (track) {
       try {

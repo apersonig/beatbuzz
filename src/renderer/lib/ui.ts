@@ -49,3 +49,11 @@ export function keyCombo(platform: OSPlatform): { ctrl: string; alt: string; spa
   if (platform === 'darwin') return { ctrl: '⌃', alt: '⌥', space: 'Space' }
   return { ctrl: 'Ctrl', alt: 'Alt', space: 'Space' }
 }
+
+/** Shown with macOS permission alerts: macOS applies a new grant only after Drift starts again. */
+export const MAC_PERMISSION_HINT =
+  'Already allowed in System Settings? Restart Drift. If Drift still asks after a restart, remove it with the − button in System Settings, add it again, and restart.'
+
+/** Shown after the user opened System Settings or answered the permission prompt. */
+export const MAC_RESTART_HINT =
+  'Restart Drift so macOS applies the change. If it still asks after a restart, remove Drift with the − button in System Settings, add it again, and restart.'
