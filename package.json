@@ -1,0 +1,47 @@
+{
+  "name": "drift-kvm",
+  "version": "1.0.0",
+  "description": "Drift — a local-network KVM for Windows and macOS with a live, resizable preview in either direction.",
+  "main": "dist-electron/main.cjs",
+  "author": "Drift",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "dev:web": "vite --host 0.0.0.0 --port 3000",
+    "build:renderer": "vite build",
+    "build:electron": "node scripts/build-electron.mjs",
+    "build": "npm run typecheck && npm run build:renderer && npm run build:electron",
+    "start": "electron .",
+    "preview:web": "vite preview --host 0.0.0.0 --port 3000",
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.node.json",
+    "test": "vitest run",
+    "package": "npm run build && electron-builder",
+    "package:win": "npm run build && electron-builder --win",
+    "package:mac": "npm run build && electron-builder --mac"
+  },
+  "dependencies": {
+    "koffi": "3.5.1",
+    "ws": "8.23.4"
+  },
+  "devDependencies": {
+    "@fontsource-variable/dm-sans": "^6.0.0",
+    "@fontsource-variable/jetbrains-mono": "^6.0.1",
+    "@fontsource-variable/space-grotesk": "^6.0.1",
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@types/ws": "^8.5.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0",
+    "esbuild": "^0.28.2",
+    "lucide-react": "^1.96.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "sharp": "^0.34.0",
+    "typescript": "~5.9.3",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,0 +1,465 @@
+:root {
+  --ink: #101210;
+  --paper: #f7f3eb;
+  --accent: #ff6b3d;
+  --mint: #b9ef6f;
+    font-family: 'DM Sans Variable', 'DM Sans', system-ui, sans-serif;
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: transparent !important;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.pip-root {
+  width: 100%;
+  height: 100%;
+  padding: 8px;
+}
+
+.pip-shell {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 18px;
+  background: #0e100e;
+  color: #f7f3eb;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow:
+    0 24px 60px rgba(0, 0, 0, 0.42),
+    0 4px 14px rgba(0, 0, 0, 0.26);
+  isolation: isolate;
+  transition: border-color 180ms ease;
+}
+
+.pip-shell.pip-status-live {
+  border-color: rgba(255, 255, 255, 0.18);
+}
+
+.pip-root.is-active .pip-shell {
+  border-color: rgba(255, 107, 61, 0.55);
+  box-shadow:
+    0 24px 60px rgba(0, 0, 0, 0.48),
+    0 0 0 1px rgba(255, 107, 61, 0.28);
+}
+
+.pip-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #080908;
+  display: block;
+}
+
+.pip-placeholder {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background:
+    radial-gradient(120% 90% at 12% 8%, #293b55 0%, transparent 55%),
+    radial-gradient(90% 100% at 95% 90%, #6c2f2a 0%, transparent 55%),
+    linear-gradient(135deg, #141a1c 0%, #1e1a25 52%, #2b1d1c 100%);
+}
+
+.pip-orb {
+  position: absolute;
+  border-radius: 999px;
+  filter: blur(2px);
+  opacity: 0.75;
+}
+
+.pip-orb-a {
+  width: 46%;
+  aspect-ratio: 1;
+  left: -10%;
+  top: -18%;
+  background: radial-gradient(circle at 35% 35%, #a9c6ff, #4e66d8 55%, transparent 72%);
+}
+
+.pip-orb-b {
+  width: 62%;
+  aspect-ratio: 1;
+  right: -18%;
+  bottom: -32%;
+  background: radial-gradient(circle at 40% 35%, #ffb072, #ff5e3b 50%, transparent 72%);
+}
+
+.pip-orb-c {
+  width: 28%;
+  aspect-ratio: 1;
+  left: 36%;
+  bottom: 4%;
+  background: radial-gradient(circle at 40% 40%, #d8f7a4, #7fb24d 58%, transparent 76%);
+  opacity: 0.55;
+}
+
+.pip-center-state {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 42px 24px;
+  text-align: left;
+  background: rgba(8, 10, 9, 0.38);
+  z-index: 2;
+}
+
+.pip-center-state > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.pip-center-state strong {
+  font-family: 'Space Grotesk Variable', 'Space Grotesk', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: #fbf8f2;
+}
+
+.pip-center-state span:not(.pip-loader):not(.pip-error-icon) {
+  font-size: 12px;
+  color: rgba(247, 243, 235, 0.66);
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.pip-loader,
+.pip-error-icon {
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(247, 243, 235, 0.12);
+  border: 1px solid rgba(247, 243, 235, 0.16);
+  color: #fbf8f2;
+}
+
+.pip-loader svg {
+  animation: pip-spin 1.2s linear infinite;
+}
+
+.pip-error-icon {
+  background: rgba(255, 107, 61, 0.2);
+  border-color: rgba(255, 107, 61, 0.35);
+  color: #ffb69e;
+}
+
+@keyframes pip-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.pip-scrim {
+  position: absolute;
+  left: 0;
+  right: 0;
+  pointer-events: none;
+  z-index: 3;
+  opacity: 0.9;
+  transition: opacity 200ms ease;
+}
+
+.pip-scrim-top {
+  top: 0;
+  height: 76px;
+  background: linear-gradient(to bottom, rgba(6, 8, 7, 0.72), rgba(6, 8, 7, 0));
+}
+
+.pip-scrim-bottom {
+  bottom: 0;
+  height: 66px;
+  background: linear-gradient(to top, rgba(6, 8, 7, 0.78), rgba(6, 8, 7, 0));
+}
+
+.pip-topbar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 12px 8px 14px;
+  -webkit-app-region: no-drag;
+}
+
+.pip-identity {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  padding: 5px 9px 5px 8px;
+  border-radius: 999px;
+  background: rgba(10, 12, 10, 0.42);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(14px) saturate(1.2);
+}
+
+.pip-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgba(247, 243, 235, 0.45);
+  flex: 0 0 auto;
+}
+
+.pip-dot.is-live {
+  background: var(--mint);
+  box-shadow: 0 0 0 3px rgba(185, 239, 111, 0.18);
+}
+
+.pip-name {
+  font-family: 'Space Grotesk Variable', 'Space Grotesk', sans-serif;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: #fbf8f2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 175px;
+}
+
+.pip-tag {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--mint);
+  margin-left: 1px;
+}
+
+.pip-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 999px;
+  background: rgba(10, 12, 10, 0.46);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  backdrop-filter: blur(14px) saturate(1.2);
+  -webkit-app-region: no-drag;
+}
+
+.pip-btn {
+  width: 27px;
+  height: 27px;
+  border-radius: 50%;
+  border: 0;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  background: transparent;
+  color: rgba(247, 243, 235, 0.82);
+  cursor: pointer;
+  transition:
+    background 140ms ease,
+    color 140ms ease,
+    transform 100ms ease;
+}
+
+.pip-btn:hover {
+  background: rgba(247, 243, 235, 0.14);
+  color: #ffffff;
+}
+
+.pip-btn:active {
+  transform: scale(0.92);
+}
+
+.pip-btn.is-on {
+  background: rgba(255, 107, 61, 0.24);
+  color: #ffb69e;
+}
+
+.pip-btn-close:hover {
+  background: rgba(255, 92, 60, 0.85);
+  color: #ffffff;
+}
+
+.pip-btn:focus-visible,
+.pip-grip:focus-visible {
+  outline: 2px solid #ff8b64;
+  outline-offset: 1px;
+}
+
+.pip-control-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #1b0b05;
+  font-family: 'Space Grotesk Variable', 'Space Grotesk', sans-serif;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: -0.005em;
+  box-shadow: 0 4px 14px rgba(255, 107, 61, 0.32);
+}
+
+.pip-control-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #2a0d04;
+  animation: pip-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes pip-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.8);
+  }
+}
+
+.pip-bottombar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 38px;
+  padding: 8px 10px 9px 12px;
+}
+
+.pip-hint-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.pip-keys {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.pip-keys kbd {
+  font-family: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 10px;
+  line-height: 1;
+  font-weight: 600;
+  color: #fbf8f2;
+  padding: 5px 6px;
+  border-radius: 6px;
+  background: rgba(247, 243, 235, 0.15);
+  border: 1px solid rgba(247, 243, 235, 0.2);
+  box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.25);
+  white-space: nowrap;
+}
+
+.pip-key-sep {
+  font-size: 10px;
+  color: rgba(247, 243, 235, 0.45);
+  margin: 0 1px;
+}
+
+.pip-hint-label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(247, 243, 235, 0.68);
+  white-space: nowrap;
+}
+
+.pip-hint-right {
+  margin-left: auto;
+}
+
+.pip-idle-note {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: rgba(247, 243, 235, 0.72);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pip-grip {
+  flex: 0 0 auto;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: end;
+  padding: 5px;
+  margin: -5px -4px -5px 0;
+  border-radius: 9px;
+  color: rgba(247, 243, 235, 0.82);
+  background: rgba(10, 12, 10, 0.4);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  cursor: nwse-resize;
+  touch-action: none;
+  transition:
+    background 140ms ease,
+    color 140ms ease;
+}
+
+.pip-grip:hover {
+  background: rgba(255, 107, 61, 0.32);
+  color: #ffffff;
+}
+
+.pip-root.is-resizing .pip-shell {
+  border-color: rgba(255, 107, 61, 0.7);
+}
+
+.pip-root.is-resizing .pip-grip {
+  background: var(--accent);
+  color: #1b0b05;
+}
+
+.pip-status-connecting .pip-idle-note,
+.pip-status-error .pip-idle-note {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pip-loader svg,
+  .pip-control-dot {
+    animation: none;
+  }
+}
