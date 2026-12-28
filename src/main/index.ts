@@ -738,7 +738,8 @@ function handlePipLink(event: PipLinkEvent): void {
 function handlePipPaired(event: PipPairedEvent): void {
   if (!pendingConnect) return
   if (typeof event.hostId !== 'string' || !event.hostId || typeof event.token !== 'string' || event.token.length < 32) return
-  const hostName = String(event.hostName || pendingConnect.host.name || 'Mac').slice(0, 80)
+  const fallbackName = pendingConnect.host.platform === 'darwin' ? 'Mac' : 'Windows PC'
+  const hostName = String(event.hostName || pendingConnect.host.name || fallbackName).slice(0, 80)
   const record: PairedHost = {
     hostId: event.hostId,
     name: hostName,
@@ -926,7 +927,7 @@ function registerIpc(): void {
   })
 
   ipcMain.handle('drift:retry-capture', async () => {
-    if (store.get().role !== 'controller') return
+    if (store.get().role !== 'controller' || !capture) return
     if (IS_MAC) {
       try {
         // Shows the macOS Accessibility prompt when Drift is not trusted yet.
@@ -935,9 +936,14 @@ function registerIpc(): void {
         // Best effort; the permission poll retries capture when trust changes.
       }
     }
-    lastPermissionsKey = ''
     startControllerCapture()
-    await refreshPermissions()
+    // Store the current permission key so the 1.5 s poll does not repeat this
+    // attempt right away. A later permission change still triggers a retry.
+    try {
+      lastPermissionsKey = JSON.stringify(buildPermissions())
+    } catch {
+      lastPermissionsKey = ''
+    }
     emitState()
   })
 

@@ -29,7 +29,7 @@ export function PipApp() {
   const connectionRef = useRef<PipConnection | null>(null)
   const bridgeRef = useRef(window.driftPip ?? null)
   const [pipState, setPipState] = useState<PipStateUpdate>(INITIAL_STATE)
-  const [hostName, setHostName] = useState('Your Mac')
+  const [hostName, setHostName] = useState('Other computer')
   const [platform, setPlatform] = useState<ControllerPlatform>('win32')
   const [stream, setStream] = useState<MediaStream | null>(null)
   const [videoReady, setVideoReady] = useState(false)
@@ -54,7 +54,7 @@ export function PipApp() {
         if (!nextStream) setVideoReady(false)
       },
       onVideoReady: (width, height) => bridge.sendMediaInfo(width, height),
-      onHostName: (name) => setHostName(name || 'Your Mac'),
+      onHostName: (name) => setHostName(name || 'Other computer'),
       onControlReturn: () => bridge.sendControlReturn(),
       onControlDenied: (reason, message) => bridge.sendControlDenied(reason, message),
     })
@@ -65,7 +65,7 @@ export function PipApp() {
         setError(null)
         setVideoReady(false)
         setStream(null)
-        setHostName(config.name || 'Your Mac')
+        setHostName(config.name || 'Other computer')
         setPlatform(config.client.platform === 'darwin' ? 'darwin' : config.client.platform === 'win32' ? 'win32' : 'other')
         setPipState((prev) => ({ ...prev, hostName: config.name || null, error: null }))
         connection.connect(config)

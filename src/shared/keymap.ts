@@ -6,6 +6,7 @@ const WIN_VK_TO_CODE: Record<number, string> = {
   0x09: 'Tab',
   0x0d: 'Enter',
   0x13: 'Pause',
+  0x14: 'CapsLock',
   0x1b: 'Escape',
   0x20: 'Space',
   0x21: 'PageUp',

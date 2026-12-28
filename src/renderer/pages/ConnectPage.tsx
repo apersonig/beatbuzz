@@ -65,14 +65,21 @@ export function ConnectPage({ state, bridge, modalOpen, onConnectHost, onOpenMan
   // On a Mac used as the controller, the event tap needs Accessibility before
   // edge crossing and input capture can work. Windows hooks can also fail.
   const needsMacPermission = state.platform === 'darwin' && !state.permissions.accessibility
+  const alertTitle = needsMacPermission
+    ? 'Allow Drift to catch the edge on this Mac'
+    : 'Edge crossing is not ready on this computer'
+  const alertAction = needsMacPermission ? 'Allow input access' : 'Try again'
   const retryCapture = async (): Promise<void> => {
     try {
-      if (needsMacPermission) await bridge.requestPermission('accessibility')
-      await bridge.retryCapture()
-      onToast(
-        needsMacPermission ? 'Allow Drift in Accessibility, then return here.' : 'Trying input capture again.',
-        'info',
-      )
+      if (needsMacPermission) {
+        // Opens the macOS prompt. The permission poll starts capture as soon as
+        // Accessibility is switched on, so do not start it a second time here.
+        await bridge.requestPermission('accessibility')
+        onToast('Allow Drift in Accessibility, then return here.', 'info')
+      } else {
+        await bridge.retryCapture()
+        onToast('Trying input capture again.', 'info')
+      }
     } catch (error) {
       onToast(error instanceof Error ? error.message : 'Could not check input access.', 'error')
     }
@@ -128,13 +135,11 @@ export function ConnectPage({ state, bridge, modalOpen, onConnectHost, onOpenMan
             <AlertTriangle size={17} strokeWidth={2.1} />
           </span>
           <div className="capture-alert-copy">
-            <strong>
-              {needsMacPermission ? 'Allow Drift to catch the edge on this Mac' : 'Edge crossing is not ready on this computer'}
-            </strong>
+            <strong>{alertTitle}</strong>
             <span>{controller.captureError}</span>
           </div>
           <button type="button" className="btn-primary btn-sm" onClick={() => void retryCapture()}>
-            {needsMacPermission ? 'Allow input access' : 'Try again'}
+            {alertAction}
           </button>
         </div>
       )}

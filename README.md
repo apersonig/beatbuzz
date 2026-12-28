@@ -58,6 +58,8 @@ npm start
 
 Either computer can take either role. Use the sidebar to switch between **Connect** and **Share this Mac / Share this PC**. Pairing, the preview, sizing, pinning and shortcuts work the same way in both directions.
 
+When a Mac controls a Windows PC, keys follow their physical position: `⌃` acts as `Ctrl`, `⌥` as `Alt`, and `⌘` as the Windows key. Use `⌃` for Ctrl shortcuts on the PC (for example `⌃ + C` to copy).
+
 ## The preview window
 
 - Pops up in the bottom-right corner of the primary display when you enter the other computer.
@@ -156,6 +158,6 @@ Installers must be built on their target OS. `.github/workflows/build.yml` runs 
 
 - Windows and macOS only. Linux runs the UI and tests, but native input capture/injection is disabled there.
 - Both computers must be on the same local network segment; there is no relay or port-forwarding support.
-- The key maps assume a US/ANSI-style layout. Letter keys map by physical position on macOS and by virtual key on Windows, so unusual layouts can differ for punctuation.
+- The key maps assume a US/ANSI-style layout. Letter keys map by physical position on macOS and by virtual key on Windows, so unusual layouts can differ for punctuation. When a Mac controls a Windows PC, `⌘` sends the Windows key and `⌃` sends Ctrl. `Fn` and the Mac keypad equals key have no Windows equivalent and are not sent.
 - Screen capture records the primary display, not a selected monitor.
 - WebRTC media and the native hooks could not be exercised in this Linux development container; the pairing server, protocol, target mapping, shortcut tracker and browser demo were tested there. Real two-machine runs are still required to confirm hooks, permission prompts, firewall behaviour and video quality on your hardware.

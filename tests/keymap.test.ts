@@ -19,6 +19,7 @@ describe('Windows key mapping', () => {
     expect(winEventToCode(0xa5)).toBe('AltRight')
     expect(winEventToCode(0x25)).toBe('ArrowLeft')
     expect(winEventToCode(0x0d)).toBe('Enter')
+    expect(winEventToCode(0x14)).toBe('CapsLock')
   })
 
   it('distinguishes NumpadEnter using the extended flag', () => {
@@ -32,7 +33,17 @@ describe('Windows key mapping', () => {
     expect(codeToWinVk('ArrowLeft')).toEqual({ vk: 0x25, extended: true })
     expect(codeToWinVk('ControlRight')).toEqual({ vk: 0xa3, extended: false })
     expect(codeToWinVk('Numpad0')).toEqual({ vk: 0x60, extended: false })
+    expect(codeToWinVk('CapsLock')).toEqual({ vk: 0x14, extended: false })
     expect(codeToWinVk('NotAKey')).toBeNull()
+  })
+
+  it('maps every Mac-originated key to a Windows key except Fn and keypad equals', () => {
+    // A Mac controller captures keys as browser codes (CODE_TO_MAC_KEYCODE) and
+    // the Windows host injects them with codeToWinVk. Every captured key must
+    // resolve, so this test catches gaps between the two tables.
+    const notOnWindows = new Set(['Fn', 'NumpadEqual'])
+    const missing = Object.keys(CODE_TO_MAC_KEYCODE).filter((code) => !notOnWindows.has(code) && !codeToWinVk(code))
+    expect(missing).toEqual([])
   })
 })
 

@@ -78,7 +78,7 @@ function sanitizePairedHosts(value: unknown): PairedHost[] {
     const port = Number(item.port)
     out.push({
       hostId: item.hostId.slice(0, 80),
-      name: String(item.name ?? 'Mac').slice(0, 80),
+      name: String(item.name ?? 'Paired computer').slice(0, 80),
       address: String(item.address ?? '').slice(0, 255),
       port: Number.isInteger(port) && port > 0 && port < 65536 ? port : TCP_PORT,
       token: item.token,
